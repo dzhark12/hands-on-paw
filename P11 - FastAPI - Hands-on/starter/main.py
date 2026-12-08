@@ -19,6 +19,7 @@ def beranda():
 def daftar(sks: int | None = None, batas: int = 12):
     hasil = [m for m in DATA if sks is None or m["sks"] == sks]
     return hasil[:batas]
+
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
 @app.get("/matkul/{kode}")
 def detail(kode: "str"):
@@ -27,5 +28,40 @@ def detail(kode: "str"):
             return m
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+from pydantic import BaseModel, Field
+
+class MatkulIn(BaseModel):
+    kode: str = Field(patter=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+class MatkulOut(MatkulIn):
+    id: int
+
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah(m: MatkulIn):
+    baru = {"id": len(DATA)+ 1, **m.model_dump()}
+    DATA.append(baru)
+    return baru
+
+@app.get('/halo/{nama}')
+def halo(nama: str):
+    return {"pesan": f"Halo {nama}"}
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah(kode: str, m: MatkulIn):
+    for item in DATA:
+        if item["kode"] == kode:
+            item.update(m.model_dump())
+            return item
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus(kode: str):
+    for m in DATA:
+        if m["kode"] == kode:
+            DATA.remove(m)
+            return
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
