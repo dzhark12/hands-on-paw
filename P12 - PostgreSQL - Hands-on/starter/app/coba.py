@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.exc import Session
+from sqlalchemy.orm import Session
 
 from app.database import engine
 from app.models import Matkul
