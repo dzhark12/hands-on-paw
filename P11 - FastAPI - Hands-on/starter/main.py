@@ -54,7 +54,7 @@ def halo(nama: str):
 def ubah(kode: str, m: MatkulIn):
     for item in DATA:
         if item["kode"] == kode:
-            item.update({"nama": m.nama, "sks": m.sks})   
+            item.update(m.model_dump())  
             return item
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
