@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.database import engine
-from app.models import Matkul
+from .database import engine
+from .models import Matkul
 
 with Session(engine) as db:
     q = select(Matkul).where(Matkul.sks == 3)
