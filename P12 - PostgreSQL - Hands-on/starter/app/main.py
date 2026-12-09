@@ -1,11 +1,9 @@
 from typing import Annotated
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, ConfigDict
-from sqlalchemy import select 
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field, ConfigDict
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import Matkul
@@ -21,9 +19,12 @@ class  MatkulIn(BaseModel):
     nama: str = Field(min_length=3)
     sks: int = Field(ge=1, le=6)
 
-class MatkulOut(MatkulIn):
+class MatkulOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    kode: str
+    nama: str
+    sks: int
 
 @app.get("/matkul", response_model=list[MatkulOut])
 def daftar(db: Session = Depends(get_db)):
