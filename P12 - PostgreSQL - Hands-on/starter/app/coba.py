@@ -12,5 +12,5 @@ with Session(engine) as db:
 
     baru = Matkul(kode="IF25-21030", nama="AI", sks=3)
     db.add(baru)
-    db.commit()
+    # db.commit()
     db.refresh(baru)
