@@ -31,7 +31,7 @@ def detail(kode: "str"):
 from pydantic import BaseModel, Field
 
 class MatkulIn(BaseModel):
-    kode: str = Field(patter=r"^IF\d{2}-\d{5}$")
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
     nama: str = Field(min_length=3)
     sks: int = Field(ge=1, le=6)
 class MatkulOut(MatkulIn):
@@ -39,6 +39,8 @@ class MatkulOut(MatkulIn):
 
 @app.post("/matkul", response_model=MatkulOut, status_code=201)
 def tambah(m: MatkulIn):
+    if any(item["kode"] == m.kode for item in DATA):
+        raise HTTPException(status_code=409, detail="Kode mata kuliah sudah ada")
     baru = {"id": len(DATA)+ 1, **m.model_dump()}
     DATA.append(baru)
     return baru
@@ -48,13 +50,14 @@ def halo(nama: str):
     return {"pesan": f"Halo {nama}"}
 
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
-@app.put("/matkul/{kode}", response_model=MatkulOut)
+@app.put("/matkul/{kode}", response_model=MatkulIn)
 def ubah(kode: str, m: MatkulIn):
     for item in DATA:
         if item["kode"] == kode:
-            item.update(m.model_dump())
+            item.update({"nama": m.nama, "sks": m.sks})   
             return item
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 
 @app.delete("/matkul/{kode}", status_code=204)
 def hapus(kode: str):
@@ -65,3 +68,10 @@ def hapus(kode: str):
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
